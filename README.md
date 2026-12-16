@@ -12,9 +12,9 @@ Symlab is a collection of small, focused TypeScript libraries for building relia
 
 | Library | Package | Description |
 | --- | --- | --- |
-| [Symlab FSM](https://github.com/fahara02/symlab-fsm) | `symlab-fsm` | UML state machines in TypeScript, with a microwave example, a browser teaching lab and readability tools. |
-| [Symlab Kalam](https://github.com/fahara02/symlab-kalam) | `symlab-kalam` | Paint-first keystroke scheduling for ProseMirror/TipTap editors: derived work deferred, coalesced and read once. |
-| [Symlab Ison](https://github.com/fahara02/symlab-ison) | `symlab-ison` | Low-latency browser PCM capture for speech streams. |
+| [Symlab FSM](https://github.com/fahara02/symlab-fsm) | [`@fhr-den/symlab-fsm`](https://www.npmjs.com/package/@fhr-den/symlab-fsm) | UML state machines in TypeScript, with a microwave example, a browser teaching lab and readability tools. |
+| [Symlab Kalam](https://github.com/fahara02/symlab-kalam) | [`@fhr-den/symlab-kalam`](https://www.npmjs.com/package/@fhr-den/symlab-kalam) | Paint-first keystroke scheduling for ProseMirror/TipTap editors: derived work deferred, coalesced and read once. |
+| [Symlab Ison](https://github.com/fahara02/symlab-ison) | [`@fhr-den/symlab-ison`](https://www.npmjs.com/package/@fhr-den/symlab-ison) | Low-latency browser PCM capture for speech streams. |
 
 <p align="center">
   <a href="https://github.com/fahara02/symlab-fsm"><img src="https://raw.githubusercontent.com/fahara02/symlab-fsm/main/assets/logo.png" alt="Symlab FSM" width="140" /></a>
