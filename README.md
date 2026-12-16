@@ -119,3 +119,7 @@ git submodule add -b main https://github.com/fahara02/symlab-<name>.git symlab-<
 ```
 
 Each library carries its own `assets/logo.png`, based on the Symlab master logo in `assets/symlab-logo.jpeg`.
+
+## License
+
+MIT © fahara02. See [LICENSE](./LICENSE).
