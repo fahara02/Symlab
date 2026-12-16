@@ -14,6 +14,66 @@
   <img src="https://img.shields.io/badge/libraries-3-0f2f56?style=for-the-badge" alt="3 libraries" />
 </p>
 
+## Design philosophy
+
+Symlab starts from a simple question: what if the foundational pieces we depend on were small enough to read in one
+sitting, strict enough to trust under failure, and honest enough to document their limits?
+
+We know that similar libraries already exist, and we are not trying to replace them. Symlab exists for a narrower
+case: teams that want small, dependency-free, auditable primitives with explicit contracts, deterministic tests and
+teaching-quality documentation, built around the same six runtime guarantees.
+
+### Why another library when mature alternatives exist?
+
+- **Auditable over enormous.** A Symlab library is intentionally small. Its public API fits on one screen, its
+  internals are layered and its imports are enforced by tooling. You can read the source before you trust it.
+- **Guarantees over feature count.** Every Symlab library keeps the same [six guarantees](#the-symlab-six-guarantees):
+  nothing throws unexpectedly, it always keeps working, faults do not halt progress, work is atomic, repeatable work is
+  idempotent, and operations run one step at a time. Those guarantees are tested by attack, not just advertised.
+- **Boundaries are explicit.** Programmer mistakes fail early with typed errors; runtime faults are contained and
+  reported through the library's failure channel. Each library documents what it owns and what the caller owns.
+- **No hidden runtime stack.** The libraries ship zero runtime dependencies (React is an optional peer for Kalam) and
+  do not wrap a framework. They use browser-native and language-native primitives wherever possible.
+- **Your hot path stays yours.** Symlab gives you control over scheduling, buffering and ownership instead of hiding
+  them behind a large abstraction, so the cost model is visible and benchmarkable.
+- **Teaching-quality code is the standard.** Small functions, flat control flow, full names, documented exports,
+  strict TypeScript, one-way layer imports and a benchmark next to the implementation are part of the product.
+
+### Why each Symlab library exists
+
+| Library | Familiar alternatives | What Symlab changes | Use an alternative when |
+| --- | --- | --- | --- |
+| **Symlab FSM** | XState, Robot, statechart engines | Flat UML state machines with a tiny zero-dependency runtime, `Result`-based errors, six attack-tested guarantees, a Mermaid/table description API and a live browser microwave lab. | You need hierarchical/parallel/history statecharts, actor orchestration, visual statechart editors or a large plugin ecosystem. |
+| **Symlab Kalam** | TipTap/ProseMirror `useEditorState`, React transitions alone, generic schedulers | A paint-first two-lane contract for ProseMirror/TipTap: synchronous paint work, deferred/coalesced derived work with a deadline, one frozen snapshot/memo per revision, a draft store owned outside React, optional React peer and an injected scheduler. | You need a general application state manager, undo/history framework or graph editor; Kalam is deliberately focused on the editor keystroke-to-paint path. |
+| **Symlab Ison** | Browser `MediaRecorder`/raw Web Audio capture, cloud streaming SDKs | A zero-dependency 16 kHz PCM16 capture contract with a stateful resampler, pooled buffers transferred from AudioWorklet to Worker, bounded backpressure, explicit track ownership/drain semantics and typed protocol failures. | You need compressed recording containers, VAD/ASR orchestration or provider SDK features; Ison owns capture bytes, not transcription or media files. |
+
+### Shared engineering principles
+
+Every library under Symlab follows the same rules:
+
+1. **The same six guarantees** apply to every library, adapted to its domain and verified under its `tests/guarantees/`
+   or `test/guarantees/` folder.
+2. **Small layers, downward imports.** Core contracts never import runtime code; cycles are refused by checks and lint.
+3. **Typed boundary, contained runtime.** Invalid inputs fail early with a typed error (`FsmError`, `KalamError`,
+   `IsonError`); failures inside handlers, hosts or schedulers are reported without crashing the surrounding work.
+4. **Immutable shared state, explicit ownership.** Snapshots and drafts are copied or frozen; audio buffers, tracks and
+   worklets have one documented owner and one cleanup path.
+5. **Time and environment are injected.** Clocks/schedulers and protocol ports are contracts, so behaviour is tested
+   with virtual time and simulated hosts instead of sleeps and mocks.
+6. **Evidence lives in the repo.** Attack tests, benchmarks, compatibility tooling and architecture notes ship with the
+   code; a claim without a test or benchmark is treated as unfinished.
+7. **Documentation is part of the API.** Every library explains its model, failure modes, limits and benchmark results.
+
+### When Symlab is not the right choice
+
+Symlab is deliberately not a one-size-fits-all platform. If your application needs the full feature surface of a large
+statechart engine, a complete editor framework, media containers/transcoding, or an enterprise integration suite, use
+the mature ecosystem built for that. Symlab is for cases where a small, explicit, well-tested primitive is easier to
+reason about than a larger dependency, and where the cost of understanding and owning the code matters.
+
+The aim is not to have the most libraries. It is to have a small set of foundational pieces that behave the way we wish
+all infrastructure behaved.
+
 ## Quick start
 
 ### 1. Install the library you need
