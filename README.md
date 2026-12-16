@@ -83,6 +83,20 @@ git clone --recurse-submodules https://github.com/fahara02/Symlab.git
   </tr>
 </table>
 
+## The Symlab six guarantees
+
+Every Symlab library keeps the same six guarantees. Each library documents them in its README and keeps attack tests
+under its `test/guarantees/` or `tests/guarantees/` folder.
+
+| Guarantee | Promise |
+| --- | --- |
+| **Nothing throws** | A failure is reported through the library's typed error/result channel; an unexpected fault never escapes as an uncaught crash. |
+| **Always keeps working** | After any contained fault the next operation runs normally; pending work is not stranded and nothing waits for ever. |
+| **Action faults don't halt** | A failing action, listener or callback is reported, and the surrounding step, stream or cleanup still completes. |
+| **Atomic** | Refused or failed work changes nothing shared and never exposes a half-finished result. |
+| **Idempotent** | Repeating a request, flush, stop or cleanup has the same effect as doing it once; safe-to-repeat work runs once. |
+| **One step at a time** | Operations run in order and complete before the next starts; snapshots never show half a step. |
+
 ## Submodules
 
 The library checkouts under this repository are git submodules:
