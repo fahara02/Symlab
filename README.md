@@ -93,8 +93,8 @@ npm install @fhr-den/symlab-fsm @fhr-den/symlab-kalam @fhr-den/symlab-ison
 | Library | Install | Start here |
 | --- | --- | --- |
 | Symlab FSM | `npm install @fhr-den/symlab-fsm` | [Your first machine](https://github.com/fahara02/symlab-fsm#1-your-first-machine) · [Live microwave lab](https://fahara02.github.io/symlab-fsm/) |
-| Symlab Kalam | `npm install @fhr-den/symlab-kalam` | [Quick start](https://github.com/fahara02/symlab-kalam#quick-start) |
-| Symlab Ison | `npm install @fhr-den/symlab-ison` | [Quick start](https://github.com/fahara02/symlab-ison#quick-start) |
+| Symlab Kalam | `npm install @fhr-den/symlab-kalam` | [Quick start](https://github.com/fahara02/symlab-kalam#quick-start) &middot; [Live Kalam lab](https://fahara02.github.io/symlab-kalam/) |
+| Symlab Ison | `npm install @fhr-den/symlab-ison` | [Quick start](https://github.com/fahara02/symlab-ison#quick-start) &middot; [Live Ison lab](https://fahara02.github.io/symlab-ison/) |
 
 ### 3. Clone the source with every submodule
 
@@ -127,6 +127,7 @@ git clone --recurse-submodules https://github.com/fahara02/Symlab.git
       <p><code>npm install @fhr-den/symlab-kalam</code></p>
       <p>
         <a href="https://www.npmjs.com/package/@fhr-den/symlab-kalam"><img src="https://img.shields.io/npm/v/@fhr-den/symlab-kalam?style=flat-square&color=0bb5e0" alt="Symlab Kalam on npm" /></a>
+        <a href="https://fahara02.github.io/symlab-kalam/"><img src="https://img.shields.io/badge/demo-live-0f2f56?style=flat-square" alt="Live Kalam lab" /></a>
       </p>
     </td>
     <td align="center" width="33%">
@@ -138,6 +139,7 @@ git clone --recurse-submodules https://github.com/fahara02/Symlab.git
       <p><code>npm install @fhr-den/symlab-ison</code></p>
       <p>
         <a href="https://www.npmjs.com/package/@fhr-den/symlab-ison"><img src="https://img.shields.io/npm/v/@fhr-den/symlab-ison?style=flat-square&color=0bb5e0" alt="Symlab Ison on npm" /></a>
+        <a href="https://fahara02.github.io/symlab-ison/"><img src="https://img.shields.io/badge/demo-live-0f2f56?style=flat-square" alt="Live Ison lab" /></a>
       </p>
     </td>
   </tr>
