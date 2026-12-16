@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Relay Zero — A Symlab Mission</title>
+    <meta
+      name="description"
+      content="Relay Zero is a browser mission game built from all three Symlab libraries: Symlab Ison captures audio frames, Symlab Kalam schedules paint-first typing, and Symlab FSM runs the mission state machine."
+    />
+    <link rel="icon" href="./assets/symlab-logo.jpeg" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <div class="backdrop" aria-hidden="true">
+      <div class="stars"></div>
+      <div class="grid-glow"></div>
+    </div>
+
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="Relay Zero home">
+        <img src="./assets/symlab-logo.jpeg" alt="" width="38" height="38" />
+        <span>
+          <strong>Relay Zero</strong>
+          <small>a Symlab mission</small>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Page sections">
+        <a href="#mission">Mission</a>
+        <a href="#telemetry">Telemetry</a>
+        <a href="#engines">Engines</a>
+        <a class="toplink" href="https://github.com/fahara02/Symlab" target="_blank" rel="noreferrer">Symlab ↗</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">FSM × Kalam × Ison · one browser mission</p>
+          <h1>Relay <span>Zero</span></h1>
+          <p class="lead">
+            A deep-space relay just went dark. Hold a steady signal to lock the carrier, type the uplink phrase with a
+            paint-first editor, and trust the mission state machine to bring the message home.
+          </p>
+          <div class="hero-chips" aria-label="Libraries used in this game">
+            <span class="chip"><i class="chip-dot ison"></i>Ison · 16 kHz audio</span>
+            <span class="chip"><i class="chip-dot kalam"></i>Kalam · paint-first typing</span>
+            <span class="chip"><i class="chip-dot fsm"></i>FSM · mission control</span>
+          </div>
+        </div>
+        <div class="hero-orbit" id="hero-orbit" data-state="standby" aria-hidden="true">
+          <div class="orbit-ring ring-a"></div>
+          <div class="orbit-ring ring-b"></div>
+          <div class="orbit-ring ring-c"></div>
+          <div class="orbit-core">
+            <span class="core-pulse"></span>
+            <small>UPLINK</small>
+            <strong id="hero-status">STANDBY</strong>
+          </div>
+          <span class="orbit-node node-a"></span>
+          <span class="orbit-node node-b"></span>
+          <span class="orbit-node node-c"></span>
+        </div>
+      </section>
+
+      <section class="mission-shell" id="mission" aria-label="Relay Zero mission">
+        <div class="hud">
+          <div class="hud-phase">
+            <span class="status-dot" id="hud-dot" data-state="standby"></span>
+            <div>
+              <p class="hud-label">Current phase</p>
+              <h2 id="hud-phase">Standby</h2>
+              <p class="hud-sub" id="hud-phase-sub">Awaiting launch command</p>
+            </div>
+          </div>
+          <div class="hud-timer">
+            <div class="hud-timer-top">
+              <span class="hud-label">Mission clock</span>
+              <strong id="hud-time">01:15</strong>
+            </div>
+            <div class="bar timer-bar"><span id="hud-time-bar" class="bar-fill"></span></div>
+          </div>
+          <div class="hud-actions">
+            <span class="state-pill" id="hud-state-chip">FSM · Standby</span>
+            <button id="reset-mission" class="btn ghost small" type="button">Reset</button>
+          </div>
+        </div>
+
+        <div class="mission-grid">
+          <section class="stage-card" aria-live="polite">
+            <!-- Standby / briefing -->
+            <div class="phase-panel" id="panel-briefing">
+              <div class="panel-head">
+                <div>
+                  <p class="eyebrow">Mission briefing</p>
+                  <h2>Three phases. One restored relay.</h2>
+                  <p class="panel-sub">
+                    Each phase runs a real Symlab library in this page. No install, no fake timers, no mock state
+                    machine.
+                  </p>
+                </div>
+                <span class="phase-badge">~60 sec</span>
+              </div>
+
+              <div class="briefing-grid">
+                <article class="brief-step">
+                  <div class="brief-top">
+                    <span class="step-no">01</span>
+                    <span class="step-icon" aria-hidden="true">◉</span>
+                  </div>
+                  <h3>Lock the carrier</h3>
+                  <p>Hum a steady note into your microphone or run the built-in test signal and keep it in the green band.</p>
+                  <span class="lib-chip ison">Symlab Ison</span>
+                </article>
+                <article class="brief-step">
+                  <div class="brief-top">
+                    <span class="step-no">02</span>
+                    <span class="step-icon" aria-hidden="true">⌁</span>
+                  </div>
+                  <h3>Compose the uplink</h3>
+                  <p>Type the target phrase. Keystrokes paint immediately; the match check is derived work after paint.</p>
+                  <span class="lib-chip kalam">Symlab Kalam</span>
+                </article>
+                <article class="brief-step">
+                  <div class="brief-top">
+                    <span class="step-no">03</span>
+                    <span class="step-icon" aria-hidden="true">➤</span>
+                  </div>
+                  <h3>Beam it home</h3>
+                  <p>The mission state machine verifies the message, runs the launch, and records the mission result.</p>
+                  <span class="lib-chip fsm">Symlab FSM</span>
+                </article>
+              </div>
+
+              <div class="briefing-foot">
+                <div class="brief-note">
+                  <strong>Operator tip:</strong> <code>flush()</code> settles Kalam before transmission, so the last
+                  keystroke always makes the save.
+                </div>
+                <button id="start-mission" class="btn primary big" type="button">
+                  Initiate uplink <span aria-hidden="true">→</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Phase 01: Ison audio -->
+            <div class="phase-panel" id="panel-audio" hidden>
+              <div class="panel-head">
+                <div>
+                  <p class="eyebrow">Phase 01 · Symlab Ison</p>
+                  <h2>Lock the carrier</h2>
+                  <p class="panel-sub">
+                    Ison streams real 16 kHz PCM16 frames from an AudioWorklet through a Worker. Keep the RMS level in
+                    the green band until the lock meter fills.
+                  </p>
+                </div>
+                <span class="phase-badge accent">Audio capture</span>
+              </div>
+
+              <div class="audio-grid">
+                <div class="scope-card">
+                  <div class="scope-head">
+                    <span>LIVE PCM16 SCOPE</span>
+                    <span id="audio-source-label">No source connected</span>
+                  </div>
+                  <canvas id="audio-scope" width="920" height="210" aria-label="Live audio waveform"></canvas>
+                  <div class="scope-foot">
+                    <span id="audio-status-text">Choose a signal source to begin capture.</span>
+                    <span id="audio-engine-status">Ison engine preparing…</span>
+                  </div>
+                </div>
+
+                <div class="audio-side">
+                  <div class="gauge-card">
+                    <div class="gauge-head">
+                      <span class="hud-label">Signal level</span>
+                      <strong id="audio-rms">0.000</strong>
+                    </div>
+                    <div class="level-track">
+                      <span class="level-zone" aria-hidden="true"></span>
+                      <span class="level-fill" id="audio-level-fill"></span>
+                      <span class="level-needle" id="audio-level-needle"></span>
+                    </div>
+                    <div class="gauge-labels"><span>quiet</span><span>sweet spot</span><span>hot</span></div>
+                    <div class="gauge-meta"><span>Peak <b id="audio-peak">0.000</b></span><span>target 0.02–0.38 RMS</span></div>
+                  </div>
+
+                  <div class="lock-card">
+                    <div class="lock-head">
+                      <span class="hud-label">Carrier lock</span>
+                      <strong id="audio-lock-value">0%</strong>
+                    </div>
+                    <div class="bar lock-bar"><span id="audio-lock-fill" class="bar-fill"></span></div>
+                    <p class="lock-hint" id="audio-hint">Microphone needs permission; the test signal works instantly.</p>
+                  </div>
+
+                  <div class="audio-actions">
+                    <button id="audio-mic-btn" class="btn primary" type="button" disabled>Use microphone</button>
+                    <button id="audio-tone-btn" class="btn secondary" type="button" disabled>Use test signal</button>
+                  </div>
+                  <p class="inline-error" id="audio-error" hidden></p>
+                </div>
+              </div>
+
+              <div class="mini-stats">
+                <div><span>Frames</span><strong id="audio-frames">0</strong></div>
+                <div><span>Graph rate</span><strong id="audio-rate">—</strong></div>
+                <div><span>Samples</span><strong id="audio-samples">0</strong></div>
+                <div><span>Source</span><strong id="audio-source">none</strong></div>
+              </div>
+            </div>
+
+            <!-- Phase 02: Kalam editor -->
+            <div class="phase-panel" id="panel-compose" hidden>
+              <div class="panel-head">
+                <div>
+                  <p class="eyebrow">Phase 02 · Symlab Kalam</p>
+                  <h2>Compose the uplink</h2>
+                  <p class="panel-sub">
+                    Type the target phrase exactly. Kalam paints each keystroke synchronously and computes the match in
+                    the derived lane after the frame — then <code>flush()</code> settles the final snapshot.
+                  </p>
+                </div>
+                <span class="phase-badge accent">Paint-first editor</span>
+              </div>
+
+              <div class="compose-grid">
+                <div class="compose-main">
+                  <div class="target-card">
+                    <span class="hud-label">Target transmission</span>
+                    <p id="target-phrase">—</p>
+                  </div>
+                  <div class="editor-shell">
+                    <label class="sr-only" for="uplink-editor">Uplink transmission</label>
+                    <textarea
+                      id="uplink-editor"
+                      rows="4"
+                      spellcheck="false"
+                      autocomplete="off"
+                      autocapitalize="characters"
+                      placeholder="Type the transmission here…"
+                    ></textarea>
+                    <div class="editor-foot">
+                      <span id="editor-chars">0 chars</span>
+                      <span class="paint-live"><i></i>paint lane live</span>
+                    </div>
+                  </div>
+                  <div class="compose-actions">
+                    <button id="transmit-btn" class="btn primary" type="button">Send transmission ⚡</button>
+                    <button id="autotype-btn" class="btn secondary" type="button">Auto-type demo</button>
+                    <span class="compose-hint">Wrong phrase? The FSM guard refuses it; fix it and resend.</span>
+                  </div>
+                  <p class="inline-error" id="compose-error" hidden></p>
+                </div>
+
+                <aside class="derived-card">
+                  <div class="derived-head">
+                    <span class="eyebrow">Derived lane · snapshot</span>
+                    <span class="match-percent" id="match-percent">0%</span>
+                  </div>
+                  <div class="match-row">
+                    <span id="match-label">Waiting for keystrokes</span>
+                  </div>
+                  <div class="bar match-bar"><span id="match-bar" class="bar-fill"></span></div>
+                  <dl class="derived-facts">
+                    <div><dt>Words</dt><dd id="derived-words">0</dd></div>
+                    <div><dt>Correct prefix</dt><dd id="derived-correct">0 chars</dd></div>
+                    <div><dt>Revision</dt><dd id="derived-revision">0</dd></div>
+                    <div><dt>Delivery</dt><dd id="derived-delivery">—</dd></div>
+                    <div><dt>Draft store</dt><dd id="draft-state">idle</dd></div>
+                    <div><dt>Last flush</dt><dd id="compose-flush">—</dd></div>
+                  </dl>
+                </aside>
+              </div>
+
+              <div class="mini-stats kalam-mini">
+                <div><span>Edits</span><strong id="k-edits">0</strong></div>
+                <div><span>Paint calls</span><strong id="k-paint">0</strong></div>
+                <div><span>Derived runs</span><strong id="k-derived">0</strong></div>
+                <div><span>Coalesced</span><strong id="k-coalesced">0</strong></div>
+              </div>
+            </div>
+
+            <!-- Phase 03: transmitting -->
+            <div class="phase-panel transmit-panel" id="panel-transmit" hidden>
+              <div class="transmit-stage" aria-hidden="true">
+                <div class="transmit-radar">
+                  <span class="radar-ring r1"></span>
+                  <span class="radar-ring r2"></span>
+                  <span class="radar-ring r3"></span>
+                  <span class="radar-sweep"></span>
+                  <span class="radar-core"></span>
+                </div>
+                <div class="transmit-beam"></div>
+                <div class="transmit-particle p1"></div>
+                <div class="transmit-particle p2"></div>
+                <div class="transmit-particle p3"></div>
+              </div>
+              <div class="transmit-copy">
+                <p class="eyebrow">Phase 03 · Symlab FSM</p>
+                <h2>Uplink in flight</h2>
+                <p class="panel-sub">
+                  The mission machine accepted the transmission. The relay is spinning up its antenna — hold the line
+                  while the packet crosses the quiet band.
+                </p>
+                <div class="transmit-progress">
+                  <div class="bar"><span id="transmit-bar" class="bar-fill"></span></div>
+                  <div class="transmit-status"><span id="transmit-status">Routing through the quiet band…</span><strong id="transmit-progress">0%</strong></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Result -->
+            <div class="phase-panel result-panel" id="panel-result" data-result="success" hidden>
+              <div class="result-rings" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </div>
+              <p class="eyebrow" id="result-eyebrow">Mission complete</p>
+              <h2 id="result-title">Uplink restored</h2>
+              <p class="panel-sub" id="result-copy">The relay is back online. Here is how the mission went.</p>
+              <div class="result-rank-row">
+                <div class="rank-badge" id="result-rank">A</div>
+                <div class="rank-copy">
+                  <span class="hud-label">Mission rating</span>
+                  <strong id="result-rank-label">Clean signal</strong>
+                </div>
+              </div>
+              <div class="result-stats" aria-label="Mission summary">
+                <div><span>Mission time</span><strong id="result-time">—</strong></div>
+                <div><span>Time left</span><strong id="result-remaining">—</strong></div>
+                <div><span>Audio frames</span><strong id="result-frames">—</strong></div>
+                <div><span>Samples captured</span><strong id="result-samples">—</strong></div>
+                <div><span>Editor edits</span><strong id="result-edits">—</strong></div>
+                <div><span>Derived runs</span><strong id="result-derived">—</strong></div>
+                <div><span>Coalesced edits</span><strong id="result-coalesced">—</strong></div>
+                <div><span>Final flush</span><strong id="result-flush">—</strong></div>
+                <div><span>FSM steps</span><strong id="result-fsm-steps">—</strong></div>
+                <div><span>Guard refusals</span><strong id="result-refusals">—</strong></div>
+              </div>
+              <div class="result-actions">
+                <button id="replay-btn" class="btn primary big" type="button">Run it back <span aria-hidden="true">↻</span></button>
+                <a class="btn ghost big" href="#engines">How it works</a>
+              </div>
+            </div>
+          </section>
+
+          <aside class="flight-card" aria-label="Mission state machine">
+            <div class="flight-head">
+              <div>
+                <p class="eyebrow">Flight computer · Symlab FSM</p>
+                <h3>Mission state</h3>
+              </div>
+              <span class="fsm-state-chip" id="fsm-state-chip">Standby</span>
+            </div>
+
+            <ol class="state-rail" id="state-rail">
+              <li data-state="Standby"><span class="rail-dot"></span><div><strong>Standby</strong><small>awaiting launch command</small></div></li>
+              <li data-state="Calibrating"><span class="rail-dot"></span><div><strong>Calibrating</strong><small>lock the audio carrier</small></div></li>
+              <li data-state="Composing"><span class="rail-dot"></span><div><strong>Composing</strong><small>type the uplink phrase</small></div></li>
+              <li data-state="Transmitting"><span class="rail-dot"></span><div><strong>Transmitting</strong><small>beam the message home</small></div></li>
+              <li data-state="Complete"><span class="rail-dot"></span><div><strong>Complete</strong><small>final state</small></div></li>
+            </ol>
+
+            <div class="fsm-facts">
+              <div><span>State</span><strong id="fsm-state">Standby</strong></div>
+              <div><span>Steps</span><strong id="fsm-steps">0</strong></div>
+              <div><span>Time left</span><strong id="fsm-time-left">75s</strong></div>
+              <div><span>Refusals</span><strong id="fsm-refusals">0</strong></div>
+            </div>
+
+            <div class="guard-snippet">
+              <span class="hud-label">The guard that decides</span>
+              <code><b>from</b>(composing).<b>on</b>(transmit)<br />&nbsp;&nbsp;.<b>when</b>(messageReady)<br />&nbsp;&nbsp;.<b>to</b>(transmitting)</code>
+            </div>
+
+            <div class="log-head">
+              <span class="hud-label">Transition log</span>
+              <span class="log-count" id="fsm-log-count">0 steps</span>
+            </div>
+            <ol class="fsm-log" id="fsm-log">
+              <li class="log-empty">Waiting for the mission machine to start…</li>
+            </ol>
+          </aside>
+        </div>
+      </section>
+
+      <section class="telemetry-section" id="telemetry" aria-label="Live library telemetry">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Live library telemetry</p>
+            <h2>Three engines, one screen</h2>
+          </div>
+          <p>Every number below comes from the real Symlab runtime inside this page.</p>
+        </div>
+
+        <div class="telemetry-grid">
+          <article class="telemetry-card ison">
+            <div class="telemetry-head">
+              <img src="./assets/ison-logo.png" alt="" width="38" height="38" />
+              <div>
+                <span class="lib-chip ison">Symlab Ison</span>
+                <h3>16 kHz PCM capture</h3>
+              </div>
+            </div>
+            <dl class="telemetry-facts">
+              <div><dt>Frames delivered</dt><dd id="tele-ison-frames">0</dd></div>
+              <div><dt>Samples captured</dt><dd id="tele-ison-samples">0</dd></div>
+              <div><dt>Graph rate</dt><dd id="tele-ison-rate">—</dd></div>
+              <div><dt>Capture engine</dt><dd id="tele-ison-status">preparing…</dd></div>
+            </dl>
+            <p class="telemetry-note">AudioWorklet → Worker → sink frames with contiguous sample offsets.</p>
+          </article>
+
+          <article class="telemetry-card kalam">
+            <div class="telemetry-head">
+              <img src="./assets/kalam-logo.png" alt="" width="38" height="38" />
+              <div>
+                <span class="lib-chip kalam">Symlab Kalam</span>
+                <h3>Paint-first scheduling</h3>
+              </div>
+            </div>
+            <dl class="telemetry-facts">
+              <div><dt>Document edits</dt><dd id="tele-kalam-edits">0</dd></div>
+              <div><dt>Paint calls</dt><dd id="tele-kalam-paint">0</dd></div>
+              <div><dt>Derived runs</dt><dd id="tele-kalam-derived">0</dd></div>
+              <div><dt>Coalesced edits</dt><dd id="tele-kalam-coalesced">0</dd></div>
+              <div><dt>Last flush</dt><dd id="tele-kalam-flush">—</dd></div>
+            </dl>
+            <p class="telemetry-note">Sync paint runs in the transaction; derived match work settles after the frame.</p>
+          </article>
+
+          <article class="telemetry-card fsm">
+            <div class="telemetry-head">
+              <img src="./assets/fsm-logo.png" alt="" width="38" height="38" />
+              <div>
+                <span class="lib-chip fsm">Symlab FSM</span>
+                <h3>Mission state machine</h3>
+              </div>
+            </div>
+            <dl class="telemetry-facts">
+              <div><dt>Current state</dt><dd id="tele-fsm-state">Standby</dd></div>
+              <div><dt>Completed steps</dt><dd id="tele-fsm-steps">0</dd></div>
+              <div><dt>Time remaining</dt><dd id="tele-fsm-remaining">75s</dd></div>
+              <div><dt>Guard refusals</dt><dd id="tele-fsm-refusals">0</dd></div>
+            </dl>
+            <p class="telemetry-note">Guarded transitions, a one-second tick and final states drive the mission.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="engines-section" id="engines">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Under the hood</p>
+            <h2>Built from tiny, auditable libraries</h2>
+          </div>
+          <p>Each engine ships zero runtime dependencies, tests its six guarantees by attack, and has a live teaching lab of its own.</p>
+        </div>
+
+        <div class="engines-grid">
+          <article class="engine-card">
+            <div class="engine-top">
+              <img src="./assets/ison-logo.png" alt="" width="44" height="44" />
+              <div>
+                <span class="lib-chip ison">01 · Audio</span>
+                <h3>Symlab Ison</h3>
+              </div>
+            </div>
+            <p>Captures a caller-owned track as 16 kHz PCM16 frames and transfers pooled buffers from an AudioWorklet to a Worker.</p>
+            <pre><code>const prepared = prepareCapture({ workerUrl, workletUrl });
+const capture = await prepared.start(track, { onEvent });
+// frame → pcm16ToFloat32(event.pcm, event.samples)</code></pre>
+            <div class="engine-links">
+              <a href="https://fahara02.github.io/symlab-ison/" target="_blank" rel="noreferrer">Open Ison lab ↗</a>
+              <a href="https://github.com/fahara02/symlab-ison" target="_blank" rel="noreferrer">Source ↗</a>
+            </div>
+          </article>
+
+          <article class="engine-card">
+            <div class="engine-top">
+              <img src="./assets/kalam-logo.png" alt="" width="44" height="44" />
+              <div>
+                <span class="lib-chip kalam">02 · Typing</span>
+                <h3>Symlab Kalam</h3>
+              </div>
+            </div>
+            <p>Keeps keystrokes on the paint path, coalesces derived work after the paint frame, and shares one frozen snapshot per revision.</p>
+            <pre><code>const kalam = createKalam(editor, { quietMs: 45, deadlineMs: 130 });
+kalam.subscribe("derived", (snapshot) =&gt; {
+  const match = snapshot.memo("match", () =&gt; score(snapshot.json.text));
+});
+const final = kalam.flush(); // save carries the last keystroke</code></pre>
+            <div class="engine-links">
+              <a href="https://fahara02.github.io/symlab-kalam/" target="_blank" rel="noreferrer">Open Kalam lab ↗</a>
+              <a href="https://github.com/fahara02/symlab-kalam" target="_blank" rel="noreferrer">Source ↗</a>
+            </div>
+          </article>
+
+          <article class="engine-card">
+            <div class="engine-top">
+              <img src="./assets/fsm-logo.png" alt="" width="44" height="44" />
+              <div>
+                <span class="lib-chip fsm">03 · Mission</span>
+                <h3>Symlab FSM</h3>
+              </div>
+            </div>
+            <p>Runs the mission as a flat UML state machine with guarded transitions, a one-second tick, typed refusals and final states.</p>
+            <pre><code>from(composing).on(transmit)
+  .when(messageReady)
+  .to(transmitting),
+from(calibrating, composing, transmitting).on(tick)
+  .do(timeLeft.subtract(1))</code></pre>
+            <div class="engine-links">
+              <a href="https://fahara02.github.io/symlab-fsm/" target="_blank" rel="noreferrer">Open FSM lab ↗</a>
+              <a href="https://github.com/fahara02/symlab-fsm" target="_blank" rel="noreferrer">Source ↗</a>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>Relay Zero — a teaching game built with <b>Symlab FSM</b>, <b>Symlab Kalam</b> and <b>Symlab Ison</b>.</span>
+      <span>
+        <a href="https://github.com/fahara02/Symlab" target="_blank" rel="noreferrer">Symlab</a>
+        &middot;
+        <a href="https://github.com/fahara02/Symlab#license" target="_blank" rel="noreferrer">MIT</a>
+      </span>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,55 @@
+name: Deploy Symlab game to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            symlab-fsm/package-lock.json
+            symlab-kalam/package-lock.json
+            symlab-ison/package-lock.json
+      - name: Build Symlab libraries
+        run: |
+          for lib in symlab-fsm symlab-kalam symlab-ison; do
+            echo "::group::build $lib"
+            (cd "$lib" && npm ci --no-audit --no-fund && npm run build)
+            echo "::endgroup::"
+          done
+      - name: Build Relay Zero site
+        run: node game/build.mjs
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

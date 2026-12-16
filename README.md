@@ -16,7 +16,21 @@
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-0f2f56?style=for-the-badge" alt="MIT license" /></a>
 </p>
 
+<p align="center">
+  <a href="https://fahara02.github.io/Symlab/"><img src="https://img.shields.io/badge/play-Relay%20Zero%20game-35d7ff?style=for-the-badge&logo=githubpages&logoColor=white" alt="Play Relay Zero game" /></a>
+</p>
+
 > **TL;DR** — Three tiny libraries, one shared contract: **state machines (FSM)**, **paint-first editor scheduling (Kalam)** and **16 kHz browser PCM capture (Ison)**. Zero runtime dependencies, six attack-tested guarantees, and a live teaching lab for each.
+
+## 🎮 Play Relay Zero
+
+<a href="https://fahara02.github.io/Symlab/">
+  <img src="assets/symlab-game-preview.jpg" alt="Relay Zero — a browser mission game built from Symlab FSM, Kalam and Ison" width="100%" />
+</a>
+
+<p align="center"><sub><strong><a href="https://fahara02.github.io/Symlab/">Play Relay Zero ↗</a></strong> — lock the carrier with Ison, type the uplink with Kalam and let FSM bring the mission home.</sub></p>
+
+A complete browser game in one page: hold a steady voice or test signal while **Ison** streams real 16 kHz PCM16 frames, type the uplink phrase through **Kalam**'s paint-first editor, and watch **FSM** guard transitions, tick the clock and finish in a final state. Every metric on screen comes from the live libraries.
 
 ## 🗺️ The Symlab map
 
