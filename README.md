@@ -83,6 +83,20 @@ git clone --recurse-submodules https://github.com/fahara02/Symlab.git
   </tr>
 </table>
 
+## Benchmarks
+
+Latest measured results on Node `v24.14.0` (`win32 x64`). Each library README has the full table; run `npm run bench`
+in a library folder to reproduce.
+
+| Library | Highlights |
+| --- | --- |
+| **Symlab FSM** | ~3.4 µs per event median; 5.8 KB per machine with shared model; 0.1 KB per kept keyed request |
+| **Symlab Kalam** | 6.7M–8.8M draft updates/s; 27,954 `shareEqual` ops/s on a 100-line draft; 274,202 derived batches/s with 10 subscribers; 81.7M memo reads/s; ~0.86 KB/store |
+| **Symlab Ison** | ~144M PCM samples/s decode; ~56M quantize samples/s; ~127× realtime 48→16 kHz resample; 7.3M pool cycles/s; 16.4M protocol guard checks/s; ~180 B/pool |
+
+Numbers are indicative single-run measurements and vary with host load. FSM also reports memory with
+`npm run bench:memory`; benchmarks measure library/processing paths, not browser paint or audio I/O.
+
 ## The Symlab six guarantees
 
 Every Symlab library keeps the same six guarantees. Each library documents them in its README and keeps attack tests
