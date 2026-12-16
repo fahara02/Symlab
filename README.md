@@ -20,6 +20,10 @@
 
 Each works alone. None has a runtime dependency.
 
+| [![A microwave and its state diagram](https://raw.githubusercontent.com/fahara02/symlab-fsm/main/assets/lab-preview.jpg)](https://fahara02.github.io/symlab-fsm/) | [![A newspaper typeset as you type](https://raw.githubusercontent.com/fahara02/symlab-kalam/main/assets/lab-preview.jpg)](https://fahara02.github.io/symlab-kalam/) | [![A record cut from audio frames](https://raw.githubusercontent.com/fahara02/symlab-ison/main/assets/lab-preview.jpg)](https://fahara02.github.io/symlab-ison/) |
+| :---------------------------------------------------------------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------------------------------------------------------------: |
+|                                                                        FSM: the microwave                                                                         |                                                                       Kalam: The Late Edition                                                                       |                                                                        Ison: Cut a Record                                                                        |
+
 ## Night Watch: all three in one game
 
 <a href="https://fahara02.github.io/Symlab/">
