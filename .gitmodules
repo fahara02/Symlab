@@ -1,0 +1,12 @@
+[submodule "symlab-fsm"]
+	path = symlab-fsm
+	url = https://github.com/fahara02/symlab-fsm.git
+	branch = main
+[submodule "symlab-kalam"]
+	path = symlab-kalam
+	url = https://github.com/fahara02/symlab-kalam.git
+	branch = main
+[submodule "symlab-ison"]
+	path = symlab-ison
+	url = https://github.com/fahara02/symlab-ison.git
+	branch = main
