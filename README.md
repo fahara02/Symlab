@@ -1,26 +1,87 @@
 <p align="center">
-  <img src="assets/symlab-logo.jpeg" alt="Symlab" width="280" />
+  <img src="assets/symlab-banner.png" alt="Symlab — Foundational infrastructure libraries" width="100%" />
 </p>
 
 <h1 align="center">Symlab</h1>
 
-<p align="center"><strong>Foundational infrastructure libraries</strong></p>
+<p align="center">
+  <strong>A collection of small, focused TypeScript libraries for building reliable applications.</strong>
+</p>
 
-Symlab is a collection of small, focused TypeScript libraries for building reliable applications. Each library lives in its own repository and is included here as a git submodule.
+<p align="center">
+  <a href="https://www.npmjs.com/org/fhr-den"><img src="https://img.shields.io/badge/npm-@fhr--den-0bb5e0?style=for-the-badge&logo=npm&logoColor=white" alt="npm organization @fhr-den" /></a>
+  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/libraries-3-0f2f56?style=for-the-badge" alt="3 libraries" />
+</p>
+
+## Quick start
+
+### 1. Install the library you need
+
+```sh
+npm install @fhr-den/symlab-fsm
+```
+
+Or install the whole collection:
+
+```sh
+npm install @fhr-den/symlab-fsm @fhr-den/symlab-kalam @fhr-den/symlab-ison
+```
+
+### 2. Open the guide for that library
+
+| Library | Install | Start here |
+| --- | --- | --- |
+| Symlab FSM | `npm install @fhr-den/symlab-fsm` | [Your first machine](https://github.com/fahara02/symlab-fsm#1-your-first-machine) · [Live microwave lab](https://fahara02.github.io/symlab-fsm/) |
+| Symlab Kalam | `npm install @fhr-den/symlab-kalam` | [Quick start](https://github.com/fahara02/symlab-kalam#quick-start) |
+| Symlab Ison | `npm install @fhr-den/symlab-ison` | [Quick start](https://github.com/fahara02/symlab-ison#quick-start) |
+
+### 3. Clone the source with every submodule
+
+```sh
+git clone --recurse-submodules https://github.com/fahara02/Symlab.git
+```
 
 ## Libraries
 
-| Library | Package | Description |
-| --- | --- | --- |
-| [Symlab FSM](https://github.com/fahara02/symlab-fsm) | [`@fhr-den/symlab-fsm`](https://www.npmjs.com/package/@fhr-den/symlab-fsm) | UML state machines in TypeScript, with a microwave example, a browser teaching lab and readability tools. |
-| [Symlab Kalam](https://github.com/fahara02/symlab-kalam) | [`@fhr-den/symlab-kalam`](https://www.npmjs.com/package/@fhr-den/symlab-kalam) | Paint-first keystroke scheduling for ProseMirror/TipTap editors: derived work deferred, coalesced and read once. |
-| [Symlab Ison](https://github.com/fahara02/symlab-ison) | [`@fhr-den/symlab-ison`](https://www.npmjs.com/package/@fhr-den/symlab-ison) | Low-latency browser PCM capture for speech streams. |
-
-<p align="center">
-  <a href="https://github.com/fahara02/symlab-fsm"><img src="https://raw.githubusercontent.com/fahara02/symlab-fsm/main/assets/logo.png" alt="Symlab FSM" width="140" /></a>
-  <a href="https://github.com/fahara02/symlab-kalam"><img src="https://raw.githubusercontent.com/fahara02/symlab-kalam/main/assets/logo.png" alt="Symlab Kalam" width="140" /></a>
-  <a href="https://github.com/fahara02/symlab-ison"><img src="https://raw.githubusercontent.com/fahara02/symlab-ison/main/assets/logo.png" alt="Symlab Ison" width="140" /></a>
-</p>
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <a href="https://github.com/fahara02/symlab-fsm">
+        <img src="assets/symlab-fsm-logo.png" alt="Symlab FSM" width="150" />
+      </a>
+      <h3>Symlab FSM</h3>
+      <p>UML state machines in TypeScript, with a microwave example, a browser teaching lab and readability tools.</p>
+      <p><code>npm install @fhr-den/symlab-fsm</code></p>
+      <p>
+        <a href="https://www.npmjs.com/package/@fhr-den/symlab-fsm"><img src="https://img.shields.io/npm/v/@fhr-den/symlab-fsm?style=flat-square&color=0bb5e0" alt="Symlab FSM on npm" /></a>
+        <a href="https://fahara02.github.io/symlab-fsm/"><img src="https://img.shields.io/badge/demo-live-0f2f56?style=flat-square" alt="Live demo" /></a>
+      </p>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://github.com/fahara02/symlab-kalam">
+        <img src="assets/symlab-kalam-logo.png" alt="Symlab Kalam" width="150" />
+      </a>
+      <h3>Symlab Kalam</h3>
+      <p>Paint-first keystroke scheduling for ProseMirror/TipTap editors: derived work deferred, coalesced and read once.</p>
+      <p><code>npm install @fhr-den/symlab-kalam</code></p>
+      <p>
+        <a href="https://www.npmjs.com/package/@fhr-den/symlab-kalam"><img src="https://img.shields.io/npm/v/@fhr-den/symlab-kalam?style=flat-square&color=0bb5e0" alt="Symlab Kalam on npm" /></a>
+      </p>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://github.com/fahara02/symlab-ison">
+        <img src="assets/symlab-ison-logo.png" alt="Symlab Ison" width="150" />
+      </a>
+      <h3>Symlab Ison</h3>
+      <p>Low-latency browser PCM capture for speech streams.</p>
+      <p><code>npm install @fhr-den/symlab-ison</code></p>
+      <p>
+        <a href="https://www.npmjs.com/package/@fhr-den/symlab-ison"><img src="https://img.shields.io/npm/v/@fhr-den/symlab-ison?style=flat-square&color=0bb5e0" alt="Symlab Ison on npm" /></a>
+      </p>
+    </td>
+  </tr>
+</table>
 
 ## Submodules
 
