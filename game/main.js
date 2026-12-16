@@ -58,12 +58,21 @@ const PANEL_BY_STATE = {
 };
 
 const PHASE_COPY = {
-  Standby: ["Standby", "Awaiting launch command"],
-  Calibrating: ["Calibrating", "Lock the audio carrier with Ison"],
-  Composing: ["Composing", "Type the uplink with Kalam"],
-  Transmitting: ["Transmitting", "Beaming the message home"],
-  Complete: ["Complete", "Uplink restored"],
-  Failed: ["Failed", "Mission clock ran out"],
+  Standby: ["Standby", "Read the briefing, then start the mission"],
+  Calibrating: ["Step 1 of 3 · Lock carrier", "Use your voice or the test signal"],
+  Composing: ["Step 2 of 3 · Type message", "Type the phrase in the uplink editor"],
+  Transmitting: ["Step 3 of 3 · Sending", "FSM is confirming the uplink"],
+  Complete: ["Mission complete", "Uplink restored"],
+  Failed: ["Time ran out", "Try the mission again"],
+};
+
+const STEP_FOR_PHASE = {
+  Standby: 0,
+  Calibrating: 1,
+  Composing: 2,
+  Transmitting: 3,
+  Complete: 3,
+  Failed: 0,
 };
 
 const HERO_COPY = {
@@ -85,6 +94,8 @@ const refs = {
   hudTimeBar: byId("hud-time-bar"),
   hudStateChip: byId("hud-state-chip"),
   resetMission: byId("reset-mission"),
+  stageCard: byId("stage-card"),
+  stepStrip: byId("step-strip"),
 
   panelBriefing: byId("panel-briefing"),
   panelAudio: byId("panel-audio"),
@@ -113,6 +124,7 @@ const refs = {
   audioSource: byId("audio-source"),
 
   targetPhrase: byId("target-phrase"),
+  targetProgress: byId("target-progress"),
   editor: byId("uplink-editor"),
   editorShell: byId("uplink-editor").closest(".editor-shell"),
   editorChars: byId("editor-chars"),
@@ -271,6 +283,21 @@ function setPhaseUi(phase) {
     item.classList.toggle("is-active", !failed && itemState === phase);
     item.classList.toggle("is-done", activeIndex > -1 && itemIndex < activeIndex);
   }
+
+  const stepPhase = failed ? state.panelBeforeFail : phase;
+  const currentStep = STEP_FOR_PHASE[stepPhase] ?? 0;
+  for (const item of refs.stepStrip.querySelectorAll("li")) {
+    const step = Number(item.dataset.step);
+    const isDone = phase === "Complete" || step < currentStep;
+    const isActive = phase !== "Complete" && !failed && step === currentStep;
+    item.classList.toggle("is-done", isDone);
+    item.classList.toggle("is-active", isActive);
+  }
+}
+
+function scrollStageIntoView() {
+  const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  refs.stageCard.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
 }
 
 function updateFsmCounts() {
@@ -593,7 +620,7 @@ function resetAudioView() {
   refs.audioLockFill.style.width = "0%";
   refs.audioSourceLabel.textContent = "No source connected";
   refs.audioStatusText.textContent = "Choose a signal source to begin capture.";
-  refs.audioHint.textContent = "Microphone needs permission; the test signal works instantly.";
+  refs.audioHint.textContent = "Press Start microphone and hum steadily, or press Run test signal.";
   drawScope();
 }
 
@@ -688,14 +715,14 @@ function handleAudioEvent(audioEvent, token) {
       const hot = smoothRms > MAX_RMS;
       const inBand = !quiet && !hot;
       if (inBand) {
-        lockPercent = Math.min(100, lockPercent + 0.85);
-        setAudioHint("Signal in the green band — keep it steady to lock.");
+        lockPercent = Math.min(100, lockPercent + 1.15);
+        setAudioHint("Carrier locking — keep the signal steady in the green band!");
       } else {
-        lockPercent = Math.max(0, lockPercent - 0.42);
+        lockPercent = Math.max(0, lockPercent - 0.3);
         setAudioHint(
           quiet
-            ? "Signal too quiet — hum louder or try the built-in test signal."
-            : "Signal too hot — ease back into the green band.",
+            ? "Too quiet — hum louder (or press Run test signal)."
+            : "Too loud — ease back into the green band.",
         );
       }
       refs.audioLockValue.textContent = `${Math.round(lockPercent)}%`;
@@ -804,7 +831,7 @@ async function startAudio(kind) {
     refs.audioSource.textContent = audioStats.source;
     refs.audioSourceLabel.textContent = source.label;
     refs.audioStatusText.textContent = "Capturing — hold the signal in the green band.";
-    setAudioHint("Hold a steady tone or hum inside the green band.");
+    setAudioHint("Hum or say “aaaah” steadily for about 2 seconds — keep the needle in the green band.");
     setIsonStatus("capturing", `Ison capturing · ${capture.contextRate.toLocaleString()} Hz · 20 ms frames`);
     logGame("Ison", `capturing ${source.label} at ${capture.contextRate.toLocaleString()} Hz`, "success");
     void capture.done.catch((error) => {
@@ -848,8 +875,8 @@ async function completeCarrierLock(token) {
   smoothRms = 0;
   refs.audioLockValue.textContent = "100%";
   refs.audioLockFill.style.width = "100%";
-  refs.audioStatusText.textContent = "Carrier locked — handing over to Kalam.";
-  setAudioHint("Carrier locked. Switching to the uplink editor.");
+  refs.audioStatusText.textContent = "Carrier locked ✓ — next step: type the message below.";
+  setAudioHint("Carrier locked ✓ — next step: type the message in the editor below.");
   logGame("Ison", "carrier lock reached 100%", "success");
   await stopAudioFor(session);
   if (token !== state.missionToken) return;
@@ -864,6 +891,7 @@ function enterCalibrating() {
   updateAudioButtons();
   if (!prepared && !isonReady) armIson();
   if (isonReady) setIsonStatus("ready", "Ison engine ready — choose a source");
+  scrollStageIntoView();
 }
 
 /* -------------------------------------------------------------------------- */
@@ -970,21 +998,47 @@ function updateKalamStats() {
   refs.teleKalamFlush.textContent = kalamStats.lastFlushMs == null ? "—" : `${kalamStats.lastFlushMs.toFixed(2)} ms`;
 }
 
+function buildTargetProgress() {
+  refs.targetProgress.replaceChildren();
+  for (const char of currentTarget) {
+    const tile = document.createElement("span");
+    tile.className = char === " " ? "target-char is-space" : "target-char";
+    tile.textContent = char === " " ? "·" : char;
+    refs.targetProgress.append(tile);
+  }
+}
+
 function renderKalamSnapshot(snapshot, result, delivery) {
   refs.matchPercent.textContent = `${result.percent}%`;
   refs.matchBar.style.width = `${result.percent}%`;
-  if (result.exact) refs.matchLabel.textContent = "Exact match — ready to transmit";
-  else if (!result.normalized) refs.matchLabel.textContent = "Waiting for keystrokes";
+  if (result.exact) refs.matchLabel.textContent = "100% match — press Enter or click Send transmission";
+  else if (!result.normalized) refs.matchLabel.textContent = "Waiting for keystrokes — click the Type here box";
   else if (currentTarget.startsWith(result.normalized)) {
     refs.matchLabel.textContent = `On target · ${currentTarget.length - result.normalized.length} character${
       currentTarget.length - result.normalized.length === 1 ? "" : "s"
     } to go`;
-  } else refs.matchLabel.textContent = "Off target — fix the phrase or backspace";
+  } else refs.matchLabel.textContent = "Off target — fix the red character or backspace";
   refs.derivedWords.textContent = String(result.words);
   refs.derivedCorrect.textContent = `${result.prefix} / ${currentTarget.length}`;
   refs.derivedRevision.textContent = String(snapshot.revision);
   refs.derivedDelivery.textContent = delivery ? (delivery.flushed ? "flush" : "scheduled") : "initial";
   refs.editorChars.textContent = `${result.chars} chars`;
+
+  const tiles = refs.targetProgress.children;
+  for (let index = 0; index < tiles.length; index += 1) {
+    const tile = tiles[index];
+    const ok = result.exact || index < result.prefix;
+    const bad =
+      !ok &&
+      index === result.prefix &&
+      result.normalized.length > result.prefix &&
+      result.normalized[index] !== currentTarget[index];
+    tile.classList.toggle("is-ok", ok);
+    tile.classList.toggle("is-bad", bad);
+  }
+  refs.transmitBtn.classList.toggle("is-ready", result.exact);
+  refs.editorShell.classList.toggle("is-complete", result.exact);
+  if (result.exact) refs.editorShell.classList.remove("is-waiting");
 }
 
 function handleKalamDerived(snapshot, delivery) {
@@ -999,11 +1053,14 @@ function setupKalam() {
   cleanupKalam();
   currentTarget = pickTarget();
   refs.targetPhrase.textContent = currentTarget;
+  buildTargetProgress();
   refs.editor.value = "";
   refs.editor.disabled = false;
+  refs.editorShell.classList.remove("is-typing", "is-error", "is-complete");
+  refs.editorShell.classList.add("is-waiting");
   refs.editorChars.textContent = "0 chars";
   refs.matchPercent.textContent = "0%";
-  refs.matchLabel.textContent = "Waiting for keystrokes";
+  refs.matchLabel.textContent = "Waiting for keystrokes — click the Type here box";
   refs.matchBar.style.width = "0%";
   refs.derivedWords.textContent = "0";
   refs.derivedCorrect.textContent = `0 / ${currentTarget.length}`;
@@ -1011,6 +1068,7 @@ function setupKalam() {
   refs.derivedDelivery.textContent = "initial";
   refs.draftState.textContent = "idle";
   refs.composeFlush.textContent = "—";
+  refs.transmitBtn.classList.remove("is-ready");
   clearComposeError();
   kalamStats.edits = 0;
   kalamStats.paintCalls = 0;
@@ -1102,6 +1160,7 @@ function handleEditorInput() {
   }
   kalamStats.edits += 1;
   clearComposeError();
+  refs.editorShell.classList.remove("is-waiting", "is-complete");
   editorLike.updateValue(value, from, to);
   refs.editorChars.textContent = `${value.length} chars`;
   updateKalamStats();
@@ -1166,8 +1225,11 @@ async function transmitMessage() {
 function enterComposing() {
   showPanel("compose");
   setupKalam();
-  if (window.innerWidth > 720) refs.editor.focus({ preventScroll: true });
-  logGame("Kalam", "editor attached · paint and derived lanes subscribed", "transition");
+  scrollStageIntoView();
+  setTimeout(() => {
+    if (currentPhase() === "Composing" && !state.missionEnded) refs.editor.focus({ preventScroll: true });
+  }, 160);
+  logGame("Kalam", "carrier locked · editor ready · paint and derived lanes subscribed", "transition");
 }
 
 /* -------------------------------------------------------------------------- */
@@ -1180,6 +1242,7 @@ function enterTransmitting() {
   refs.transmitProgress.textContent = "0%";
   refs.transmitStatus.textContent = "Routing through the quiet band…";
   cleanupKalam();
+  scrollStageIntoView();
   const token = state.missionToken;
   const startedAt = performance.now();
   const duration = 1500;
@@ -1259,6 +1322,7 @@ function enterComplete() {
   fillResult(true);
   updateFsmCounts();
   updateTelemetry();
+  scrollStageIntoView();
 }
 
 function enterFailed() {
@@ -1271,6 +1335,7 @@ function enterFailed() {
   fillResult(false);
   updateFsmCounts();
   updateTelemetry();
+  scrollStageIntoView();
 }
 
 /* -------------------------------------------------------------------------- */
@@ -1344,6 +1409,12 @@ function wireEvents() {
     const from = refs.editor.selectionStart ?? refs.editor.value.length;
     const to = refs.editor.selectionEnd ?? from;
     editorLike.updateSelection(from, to);
+  });
+  refs.editor.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      if (!autotyping) void transmitMessage();
+    }
   });
   refs.transmitBtn.addEventListener("click", () => void transmitMessage());
   refs.autotypeBtn.addEventListener("click", () => void autoType());

@@ -40,8 +40,9 @@
           <p class="eyebrow">FSM × Kalam × Ison · one browser mission</p>
           <h1>Relay <span>Zero</span></h1>
           <p class="lead">
-            A deep-space relay just went dark. Hold a steady signal to lock the carrier, type the uplink phrase with a
-            paint-first editor, and trust the mission state machine to bring the message home.
+            A deep-space relay just went dark. A radio uplink needs two things: a <b>carrier signal</b> to open the
+            channel and a <b>message</b> to send. Lock the carrier with your voice or the test tone, then type the
+            message on the console — the mission state machine handles the launch.
           </p>
           <div class="hero-chips" aria-label="Libraries used in this game">
             <span class="chip"><i class="chip-dot ison"></i>Ison · 16 kHz audio</span>
@@ -87,8 +88,23 @@
           </div>
         </div>
 
+        <ol class="step-strip" id="step-strip" aria-label="Mission steps">
+          <li data-step="1">
+            <span class="step-strip-no">1</span>
+            <div><strong>Lock carrier</strong><small>voice or test signal</small></div>
+          </li>
+          <li data-step="2">
+            <span class="step-strip-no">2</span>
+            <div><strong>Type message</strong><small>in the uplink editor</small></div>
+          </li>
+          <li data-step="3">
+            <span class="step-strip-no">3</span>
+            <div><strong>Send &amp; beam</strong><small>FSM confirms launch</small></div>
+          </li>
+        </ol>
+
         <div class="mission-grid">
-          <section class="stage-card" aria-live="polite">
+          <section class="stage-card" id="stage-card" aria-live="polite">
             <!-- Standby / briefing -->
             <div class="phase-panel" id="panel-briefing">
               <div class="panel-head">
@@ -102,6 +118,11 @@
                 </div>
                 <span class="phase-badge">~60 sec</span>
               </div>
+
+              <p class="brief-intro">
+                <b>Why sound first, then typing?</b> Think of a radio call: the <b>carrier</b> is the steady signal that
+                opens the channel, and the <b>message</b> is the text that rides on it. You do them one step at a time.
+              </p>
 
               <div class="briefing-grid">
                 <article class="brief-step">
@@ -118,8 +139,8 @@
                     <span class="step-no">02</span>
                     <span class="step-icon" aria-hidden="true">⌁</span>
                   </div>
-                  <h3>Compose the uplink</h3>
-                  <p>Type the target phrase. Keystrokes paint immediately; the match check is derived work after paint.</p>
+                  <h3>Type the message</h3>
+                  <p>Click the box labelled “Type here” and type the target phrase — or press Auto-type phrase to watch Kalam fill it.</p>
                   <span class="lib-chip kalam">Symlab Kalam</span>
                 </article>
                 <article class="brief-step">
@@ -127,7 +148,7 @@
                     <span class="step-no">03</span>
                     <span class="step-icon" aria-hidden="true">➤</span>
                   </div>
-                  <h3>Beam it home</h3>
+                  <h3>Send &amp; beam</h3>
                   <p>The mission state machine verifies the message, runs the launch, and records the mission result.</p>
                   <span class="lib-chip fsm">Symlab FSM</span>
                 </article>
@@ -148,7 +169,7 @@
             <div class="phase-panel" id="panel-audio" hidden>
               <div class="panel-head">
                 <div>
-                  <p class="eyebrow">Phase 01 · Symlab Ison</p>
+                  <p class="eyebrow">Step 1 of 3 · Symlab Ison</p>
                   <h2>Lock the carrier</h2>
                   <p class="panel-sub">
                     Ison streams real 16 kHz PCM16 frames from an AudioWorklet through a Worker. Keep the RMS level in
@@ -157,6 +178,12 @@
                 </div>
                 <span class="phase-badge accent">Audio capture</span>
               </div>
+
+              <p class="phase-callout">
+                <b>What to do:</b> press <b>Start microphone</b> and hum or say “aaaah” steadily, <em>or</em> press
+                <b>Run test signal</b> if you do not want to use a mic. Move the needle into the green band and hold it
+                there for about 2 seconds.
+              </p>
 
               <div class="audio-grid">
                 <div class="scope-card">
@@ -196,8 +223,8 @@
                   </div>
 
                   <div class="audio-actions">
-                    <button id="audio-mic-btn" class="btn primary" type="button" disabled>Use microphone</button>
-                    <button id="audio-tone-btn" class="btn secondary" type="button" disabled>Use test signal</button>
+                    <button id="audio-mic-btn" class="btn primary" type="button" disabled>Start microphone</button>
+                    <button id="audio-tone-btn" class="btn secondary" type="button" disabled>Run test signal</button>
                   </div>
                   <p class="inline-error" id="audio-error" hidden></p>
                 </div>
@@ -215,31 +242,43 @@
             <div class="phase-panel" id="panel-compose" hidden>
               <div class="panel-head">
                 <div>
-                  <p class="eyebrow">Phase 02 · Symlab Kalam</p>
-                  <h2>Compose the uplink</h2>
+                  <p class="eyebrow">Step 2 of 3 · Symlab Kalam</p>
+                  <h2>Type the message</h2>
                   <p class="panel-sub">
-                    Type the target phrase exactly. Kalam paints each keystroke synchronously and computes the match in
-                    the derived lane after the frame — then <code>flush()</code> settles the final snapshot.
+                    The carrier is locked — now load the message. Type the phrase exactly as shown. Kalam paints each
+                    keystroke synchronously and computes the match in the derived lane after the frame, then
+                    <code>flush()</code> settles the final snapshot before sending.
                   </p>
                 </div>
                 <span class="phase-badge accent">Paint-first editor</span>
               </div>
 
+              <p class="phase-callout good">
+                <b>Carrier locked ✓ — type below.</b> Click inside the box labelled <b>“Type here”</b>, or just start
+                typing if it already has the cursor. You can also press <b>Auto-type phrase</b> to watch Kalam fill it
+                for you.
+              </p>
+
               <div class="compose-grid">
                 <div class="compose-main">
                   <div class="target-card">
-                    <span class="hud-label">Target transmission</span>
+                    <span class="hud-label">1 · Type this exact phrase</span>
                     <p id="target-phrase">—</p>
+                    <div class="target-progress" id="target-progress" aria-hidden="true"></div>
                   </div>
-                  <div class="editor-shell">
-                    <label class="sr-only" for="uplink-editor">Uplink transmission</label>
+                  <div class="editor-shell is-waiting">
+                    <div class="editor-label">
+                      <span class="editor-here"><i aria-hidden="true">▸</i> 2 · Type here</span>
+                      <span class="editor-keys">Enter sends · Shift+Enter = new line</span>
+                    </div>
+                    <label class="sr-only" for="uplink-editor">Uplink transmission — type the phrase here</label>
                     <textarea
                       id="uplink-editor"
                       rows="4"
                       spellcheck="false"
                       autocomplete="off"
                       autocapitalize="characters"
-                      placeholder="Type the transmission here…"
+                      placeholder="Click here and type the phrase shown above…"
                     ></textarea>
                     <div class="editor-foot">
                       <span id="editor-chars">0 chars</span>
@@ -247,10 +286,10 @@
                     </div>
                   </div>
                   <div class="compose-actions">
-                    <button id="transmit-btn" class="btn primary" type="button">Send transmission ⚡</button>
-                    <button id="autotype-btn" class="btn secondary" type="button">Auto-type demo</button>
-                    <span class="compose-hint">Wrong phrase? The FSM guard refuses it; fix it and resend.</span>
+                    <button id="transmit-btn" class="btn primary" type="button">3 · Send transmission ⚡</button>
+                    <button id="autotype-btn" class="btn secondary" type="button">Auto-type phrase</button>
                   </div>
+                  <p class="compose-hint">Match must read <b>100%</b> — press <b>Enter</b> or click <b>Send transmission</b>. Wrong phrase? The FSM guard refuses it; fix it and resend.</p>
                   <p class="inline-error" id="compose-error" hidden></p>
                 </div>
 
@@ -298,11 +337,11 @@
                 <div class="transmit-particle p3"></div>
               </div>
               <div class="transmit-copy">
-                <p class="eyebrow">Phase 03 · Symlab FSM</p>
-                <h2>Uplink in flight</h2>
+                <p class="eyebrow">Step 3 of 3 · Symlab FSM</p>
+                <h2>Sending the uplink</h2>
                 <p class="panel-sub">
-                  The mission machine accepted the transmission. The relay is spinning up its antenna — hold the line
-                  while the packet crosses the quiet band.
+                  The mission machine accepted your message. The relay is spinning up its antenna — hold the line while
+                  the packet crosses the quiet band.
                 </p>
                 <div class="transmit-progress">
                   <div class="bar"><span id="transmit-bar" class="bar-fill"></span></div>
