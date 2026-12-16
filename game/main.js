@@ -40,36 +40,35 @@ const state = {
 };
 
 const MISSION_SECONDS = 75;
-const TRANSMISSIONS = [
-  "RELAY ZERO IS BACK ONLINE",
-  "ORBIT, THIS IS MISSION CONTROL",
-  "CARRIER LOCKED, UPLINK IS YOURS",
-  "HOLD THE QUIET BAND",
-  "SEND THE LAST SIGNAL HOME",
-];
-const STATE_ORDER = ["Standby", "Calibrating", "Composing", "Transmitting", "Complete"];
+const ADMIN_COMMAND = "admin start";
+const STATE_ORDER = ["Standby", "Console", "Calibrating", "Transmitting", "Complete"];
 const PANEL_BY_STATE = {
   Standby: "briefing",
+  Console: "compose",
   Calibrating: "audio",
-  Composing: "compose",
   Transmitting: "transmit",
   Complete: "result",
   Failed: "result",
 };
+const PHASE_LABEL = {
+  Console: "the admin console step",
+  Calibrating: "speaker calibration",
+  Transmitting: "the launch",
+};
 
 const PHASE_COPY = {
-  Standby: ["Standby", "Read the briefing, then start the mission"],
-  Calibrating: ["Step 1 of 3 · Lock carrier", "Use your voice or the test signal"],
-  Composing: ["Step 2 of 3 · Type message", "Type the phrase in the uplink editor"],
-  Transmitting: ["Step 3 of 3 · Sending", "FSM is confirming the uplink"],
+  Standby: ["Standby", "Read the steps, then begin the mission"],
+  Console: ["Step 1 of 3 · Type admin command", "Type admin start in the console below"],
+  Calibrating: ["Step 2 of 3 · Speak to calibrate", "Use your microphone or run the test signal"],
+  Transmitting: ["Step 3 of 3 · Launch relay", "FSM is confirming the uplink"],
   Complete: ["Mission complete", "Uplink restored"],
   Failed: ["Time ran out", "Try the mission again"],
 };
 
 const STEP_FOR_PHASE = {
   Standby: 0,
-  Calibrating: 1,
-  Composing: 2,
+  Console: 1,
+  Calibrating: 2,
   Transmitting: 3,
   Complete: 3,
   Failed: 0,
@@ -77,8 +76,8 @@ const STEP_FOR_PHASE = {
 
 const HERO_COPY = {
   Standby: "STANDBY",
+  Console: "CONSOLE",
   Calibrating: "CALIBRATING",
-  Composing: "COMPOSING",
   Transmitting: "TRANSMITTING",
   Complete: "ONLINE",
   Failed: "LOST",
@@ -207,16 +206,16 @@ function showPanel(name) {
 /* -------------------------------------------------------------------------- */
 
 const startMissionEvent = event("Start mission");
-const carrierLockedEvent = event("Carrier locked");
-const transmitEvent = event("Transmit uplink");
+const runCommandEvent = event("Run admin command");
+const carrierLockedEvent = event("Carrier calibrated");
 const confirmedEvent = event("Uplink confirmed");
 const tickEvent = every(1000, "Tick");
 const timeLeft = field("timeLeft");
-const messageReady = guard("message matches target", ({ payload }) => Boolean(payload?.ready));
+const commandReady = guard("command matches admin instruction", ({ payload }) => Boolean(payload?.ready));
 
 const standbyState = fsmState("Standby");
+const consoleState = fsmState("Console");
 const calibratingState = fsmState("Calibrating");
-const composingState = fsmState("Composing");
 const transmittingState = fsmState("Transmitting");
 const completeState = finalState("Complete");
 const failedState = finalState("Failed");
@@ -226,15 +225,15 @@ function createMissionMachine() {
     initial: standbyState,
     context: { timeLeft: MISSION_SECONDS },
     transitions: [
-      from(standbyState).on(startMissionEvent).do(timeLeft.set(MISSION_SECONDS)).to(calibratingState),
-      from(calibratingState).on(carrierLockedEvent).to(composingState),
-      from(composingState).on(transmitEvent).when(messageReady).to(transmittingState),
+      from(standbyState).on(startMissionEvent).do(timeLeft.set(MISSION_SECONDS)).to(consoleState),
+      from(consoleState).on(runCommandEvent).when(commandReady).to(calibratingState),
+      from(calibratingState).on(carrierLockedEvent).to(transmittingState),
       from(transmittingState).on(confirmedEvent).to(completeState),
-      from(calibratingState, composingState, transmittingState)
+      from(consoleState, calibratingState, transmittingState)
         .on(tickEvent)
         .when(timeLeft.above(1))
         .do(timeLeft.subtract(1)),
-      from(calibratingState, composingState, transmittingState)
+      from(consoleState, calibratingState, transmittingState)
         .on(tickEvent)
         .do(timeLeft.set(0))
         .to(failedState),
@@ -355,8 +354,8 @@ function onFsmStep(step) {
   if (!changedState) return;
 
   setPhaseUi(to);
-  if (to === "Calibrating") enterCalibrating();
-  else if (to === "Composing") enterComposing();
+  if (to === "Console") enterConsole();
+  else if (to === "Calibrating") enterCalibrating();
   else if (to === "Transmitting") enterTransmitting();
   else if (to === "Complete") enterComplete();
   else if (to === "Failed") enterFailed();
@@ -875,9 +874,9 @@ async function completeCarrierLock(token) {
   smoothRms = 0;
   refs.audioLockValue.textContent = "100%";
   refs.audioLockFill.style.width = "100%";
-  refs.audioStatusText.textContent = "Carrier locked ✓ — next step: type the message below.";
-  setAudioHint("Carrier locked ✓ — next step: type the message in the editor below.");
-  logGame("Ison", "carrier lock reached 100%", "success");
+  refs.audioStatusText.textContent = "Carrier calibrated ✓ — launching the relay.";
+  setAudioHint("Carrier calibrated ✓ — launching the uplink now.");
+  logGame("Ison", "carrier calibrated to 100%", "success");
   await stopAudioFor(session);
   if (token !== state.missionToken) return;
   updateAudioButtons();
@@ -885,7 +884,7 @@ async function completeCarrierLock(token) {
 }
 
 function enterCalibrating() {
-  state.missionStartedAt = performance.now();
+  cleanupKalam();
   showPanel("audio");
   resetAudioView();
   updateAudioButtons();
@@ -951,12 +950,6 @@ function normalizePhrase(value) {
   return String(value).toUpperCase().replace(/\s+/g, " ").trim();
 }
 
-function pickTarget() {
-  const previous = currentTarget;
-  const options = TRANSMISSIONS.filter((phrase) => phrase !== previous);
-  return options[Math.floor(Math.random() * options.length)] ?? TRANSMISSIONS[0];
-}
-
 function showComposeError(message) {
   refs.composeError.textContent = message;
   refs.composeError.hidden = false;
@@ -1000,7 +993,7 @@ function updateKalamStats() {
 
 function buildTargetProgress() {
   refs.targetProgress.replaceChildren();
-  for (const char of currentTarget) {
+  for (const char of ADMIN_COMMAND) {
     const tile = document.createElement("span");
     tile.className = char === " " ? "target-char is-space" : "target-char";
     tile.textContent = char === " " ? "·" : char;
@@ -1011,8 +1004,8 @@ function buildTargetProgress() {
 function renderKalamSnapshot(snapshot, result, delivery) {
   refs.matchPercent.textContent = `${result.percent}%`;
   refs.matchBar.style.width = `${result.percent}%`;
-  if (result.exact) refs.matchLabel.textContent = "100% match — press Enter or click Send transmission";
-  else if (!result.normalized) refs.matchLabel.textContent = "Waiting for keystrokes — click the Type here box";
+  if (result.exact) refs.matchLabel.textContent = "100% match — press Enter or click Run admin command";
+  else if (!result.normalized) refs.matchLabel.textContent = "Waiting for command — click Console input";
   else if (currentTarget.startsWith(result.normalized)) {
     refs.matchLabel.textContent = `On target · ${currentTarget.length - result.normalized.length} character${
       currentTarget.length - result.normalized.length === 1 ? "" : "s"
@@ -1051,8 +1044,8 @@ function handleKalamDerived(snapshot, delivery) {
 
 function setupKalam() {
   cleanupKalam();
-  currentTarget = pickTarget();
-  refs.targetPhrase.textContent = currentTarget;
+  currentTarget = normalizePhrase(ADMIN_COMMAND);
+  refs.targetPhrase.textContent = ADMIN_COMMAND;
   buildTargetProgress();
   refs.editor.value = "";
   refs.editor.disabled = false;
@@ -1060,7 +1053,7 @@ function setupKalam() {
   refs.editorShell.classList.add("is-waiting");
   refs.editorChars.textContent = "0 chars";
   refs.matchPercent.textContent = "0%";
-  refs.matchLabel.textContent = "Waiting for keystrokes — click the Type here box";
+  refs.matchLabel.textContent = "Waiting for command — click Console input";
   refs.matchBar.style.width = "0%";
   refs.derivedWords.textContent = "0";
   refs.derivedCorrect.textContent = `0 / ${currentTarget.length}`;
@@ -1150,7 +1143,7 @@ function cleanupKalam() {
 }
 
 function handleEditorInput() {
-  if (!editorLike || currentPhase() !== "Composing" || state.missionEnded) return;
+  if (!editorLike || currentPhase() !== "Console" || state.missionEnded) return;
   const value = refs.editor.value;
   const from = refs.editor.selectionStart ?? value.length;
   const to = refs.editor.selectionEnd ?? value.length;
@@ -1167,7 +1160,7 @@ function handleEditorInput() {
 }
 
 async function autoType() {
-  if (!editorLike || autotyping || currentPhase() !== "Composing" || state.missionEnded) return;
+  if (!editorLike || autotyping || currentPhase() !== "Console" || state.missionEnded) return;
   autotyping = true;
   const token = state.missionToken;
   const autoToken = ++autoTypeToken;
@@ -1176,7 +1169,7 @@ async function autoType() {
   clearComposeError();
   refs.editor.value = "";
   handleEditorInput();
-  for (const char of currentTarget) {
+  for (const char of ADMIN_COMMAND) {
     if (token !== state.missionToken || autoToken !== autoTypeToken) break;
     refs.editor.value += char;
     handleEditorInput();
@@ -1186,11 +1179,12 @@ async function autoType() {
   autotyping = false;
   refs.autotypeBtn.disabled = false;
   refs.transmitBtn.disabled = false;
-  logGame("Kalam", `auto-typed ${currentTarget.length} characters · derived lane settled`, "transition");
+  refs.editor.focus({ preventScroll: true });
+  logGame("Kalam", `auto-typed "${ADMIN_COMMAND}" · derived lane settled`, "transition");
 }
 
-async function transmitMessage() {
-  if (!kalam || currentPhase() !== "Composing" || state.missionEnded) return;
+async function runConsoleCommand() {
+  if (!kalam || currentPhase() !== "Console" || state.missionEnded) return;
   clearComposeError();
   const started = performance.now();
   const snapshot = kalam.flush();
@@ -1206,30 +1200,31 @@ async function transmitMessage() {
   if (!result.exact) {
     refs.editorShell.classList.add("is-error");
     setTimeout(() => refs.editorShell.classList.remove("is-error"), 300);
-    logGame("Kalam", "transmission does not match the target phrase yet", "refusal");
-    const refused = await sendEvent(transmitEvent, { ready: false, chars: result.chars });
+    logGame("Kalam", `command does not match "${ADMIN_COMMAND}" yet`, "refusal");
+    const refused = await sendEvent(runCommandEvent, { ready: false, chars: result.chars });
     showComposeError(
       refused?.ok
-        ? "Transmission incomplete — match the target phrase exactly."
-        : `FSM refused Transmit: ${refused?.error?.message ?? "message does not match the target"}`,
+        ? `Command not recognised — type exactly "${ADMIN_COMMAND}".`
+        : `FSM refused Run admin command: ${refused?.error?.message ?? "command does not match"}`,
     );
     return;
   }
 
-  const accepted = await sendEvent(transmitEvent, { ready: true, chars: result.chars });
+  const accepted = await sendEvent(runCommandEvent, { ready: true, chars: result.chars });
   if (!accepted?.ok) {
-    showComposeError(`FSM refused Transmit: ${accepted?.error?.message ?? "guard said no"}`);
+    showComposeError(`FSM refused Run admin command: ${accepted?.error?.message ?? "guard said no"}`);
   }
 }
 
-function enterComposing() {
+function enterConsole() {
+  state.missionStartedAt = performance.now();
   showPanel("compose");
   setupKalam();
   scrollStageIntoView();
   setTimeout(() => {
-    if (currentPhase() === "Composing" && !state.missionEnded) refs.editor.focus({ preventScroll: true });
+    if (currentPhase() === "Console" && !state.missionEnded) refs.editor.focus({ preventScroll: true });
   }, 160);
-  logGame("Kalam", "carrier locked · editor ready · paint and derived lanes subscribed", "transition");
+  logGame("Kalam", "relay console open · type the admin command · paint and derived lanes subscribed", "transition");
 }
 
 /* -------------------------------------------------------------------------- */
@@ -1299,8 +1294,8 @@ function fillResult(success) {
   refs.resultEyebrow.textContent = success ? "Mission complete" : "Mission failed";
   refs.resultTitle.textContent = success ? "Uplink restored" : "Signal lost";
   refs.resultCopy.textContent = success
-    ? "The relay is back online. Here is how the mission went while Ison, Kalam and FSM ran the show."
-    : `The mission clock hit zero during ${state.panelBeforeFail}. Reset and try again — the relay is still waiting.`;
+    ? "The relay is back online. Here is how the mission went while Kalam, Ison and FSM ran the show."
+    : `The mission clock hit zero during ${PHASE_LABEL[state.panelBeforeFail] ?? state.panelBeforeFail}. Reset and try again — the relay is still waiting.`;
   refs.resultRank.textContent = rank;
   refs.resultRankLabel.textContent = label;
   refs.resultTime.textContent = `${elapsed.toFixed(1)}s`;
@@ -1372,6 +1367,7 @@ async function newMission({ autoStart = false } = {}) {
   state.mission = null;
   state.missionEnded = false;
   state.missionStartedAt = 0;
+  state.panelBeforeFail = "Standby";
   refs.fsmLog.innerHTML = '<li class="log-empty">Mission machine starting…</li>';
   resetAudioView();
   refs.editor.value = "";
@@ -1413,10 +1409,10 @@ function wireEvents() {
   refs.editor.addEventListener("keydown", (event) => {
     if (event.key === "Enter" && !event.shiftKey) {
       event.preventDefault();
-      if (!autotyping) void transmitMessage();
+      if (!autotyping) void runConsoleCommand();
     }
   });
-  refs.transmitBtn.addEventListener("click", () => void transmitMessage());
+  refs.transmitBtn.addEventListener("click", () => void runConsoleCommand());
   refs.autotypeBtn.addEventListener("click", () => void autoType());
   window.addEventListener("resize", drawScope);
   window.addEventListener("beforeunload", () => {

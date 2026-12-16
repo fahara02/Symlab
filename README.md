@@ -28,9 +28,9 @@
   <img src="assets/symlab-game-preview.jpg" alt="Relay Zero — a browser mission game built from Symlab FSM, Kalam and Ison" width="100%" />
 </a>
 
-<p align="center"><sub><strong><a href="https://fahara02.github.io/Symlab/">Play Relay Zero ↗</a></strong> — lock the carrier with Ison, type the uplink with Kalam and let FSM bring the mission home.</sub></p>
+<p align="center"><sub><strong><a href="https://fahara02.github.io/Symlab/">Play Relay Zero ↗</a></strong> — type the admin command with Kalam, speak to calibrate with Ison and let FSM launch the relay.</sub></p>
 
-A complete browser game in one page: hold a steady voice or test signal while **Ison** streams real 16 kHz PCM16 frames, type the uplink phrase through **Kalam**'s paint-first editor, and watch **FSM** guard transitions, tick the clock and finish in a final state. Every metric on screen comes from the live libraries.
+A complete browser game in one page with three clear steps: type `admin start` in the **Kalam** paint-first console, then speak (or run the test signal) to calibrate the carrier on **Ison**'s real 16 kHz PCM16 pipeline, and watch **FSM** guard the command, tick the mission clock and launch the uplink. Every metric on screen comes from the live libraries.
 
 ## 🗺️ The Symlab map
 

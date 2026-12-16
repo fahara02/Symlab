@@ -1293,7 +1293,6 @@ textarea:focus-visible {
   color: #e9fbff;
   font: 16px/1.55 var(--mono);
   letter-spacing: 0.03em;
-  text-transform: uppercase;
   caret-color: var(--cyan);
 }
 #uplink-editor::placeholder {

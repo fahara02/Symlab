@@ -40,9 +40,9 @@
           <p class="eyebrow">FSM × Kalam × Ison · one browser mission</p>
           <h1>Relay <span>Zero</span></h1>
           <p class="lead">
-            A deep-space relay just went dark. A radio uplink needs two things: a <b>carrier signal</b> to open the
-            channel and a <b>message</b> to send. Lock the carrier with your voice or the test tone, then type the
-            message on the console — the mission state machine handles the launch.
+            A deep-space relay just went dark. Start at the console: <b>type the admin command</b>
+            <code>admin start</code> to open the system, then <b>speak or run the test signal</b> to calibrate the
+            carrier. The mission state machine handles the launch and scores the run.
           </p>
           <div class="hero-chips" aria-label="Libraries used in this game">
             <span class="chip"><i class="chip-dot ison"></i>Ison · 16 kHz audio</span>
@@ -91,15 +91,15 @@
         <ol class="step-strip" id="step-strip" aria-label="Mission steps">
           <li data-step="1">
             <span class="step-strip-no">1</span>
-            <div><strong>Lock carrier</strong><small>voice or test signal</small></div>
+            <div><strong>Type command</strong><small>admin start in console</small></div>
           </li>
           <li data-step="2">
             <span class="step-strip-no">2</span>
-            <div><strong>Type message</strong><small>in the uplink editor</small></div>
+            <div><strong>Speak to calibrate</strong><small>mic or test signal</small></div>
           </li>
           <li data-step="3">
             <span class="step-strip-no">3</span>
-            <div><strong>Send &amp; beam</strong><small>FSM confirms launch</small></div>
+            <div><strong>Launch relay</strong><small>FSM confirms uplink</small></div>
           </li>
         </ol>
 
@@ -109,58 +109,58 @@
             <div class="phase-panel" id="panel-briefing">
               <div class="panel-head">
                 <div>
-                  <p class="eyebrow">Mission briefing</p>
-                  <h2>Three phases. One restored relay.</h2>
+                  <p class="eyebrow">Mission briefing · how to play</p>
+                  <h2>Type. Speak. Launch.</h2>
                   <p class="panel-sub">
-                    Each phase runs a real Symlab library in this page. No install, no fake timers, no mock state
-                    machine.
+                    Three clear steps, one at a time. Each step runs a real Symlab library inside this page.
                   </p>
                 </div>
                 <span class="phase-badge">~60 sec</span>
               </div>
 
               <p class="brief-intro">
-                <b>Why sound first, then typing?</b> Think of a radio call: the <b>carrier</b> is the steady signal that
-                opens the channel, and the <b>message</b> is the text that rides on it. You do them one step at a time.
+                <b>How the game works:</b> first <b>type the admin command</b> <code>admin start</code> in the relay
+                console. That opens the system. Next <b>speak to calibrate</b> — hum into your mic or press the test
+                signal and hold the meter in the green band. Then the FSM launches the uplink and gives you a rating.
               </p>
 
               <div class="briefing-grid">
                 <article class="brief-step">
                   <div class="brief-top">
                     <span class="step-no">01</span>
-                    <span class="step-icon" aria-hidden="true">◉</span>
+                    <span class="step-icon" aria-hidden="true">⌁</span>
                   </div>
-                  <h3>Lock the carrier</h3>
-                  <p>Hum a steady note into your microphone or run the built-in test signal and keep it in the green band.</p>
-                  <span class="lib-chip ison">Symlab Ison</span>
+                  <h3>Type admin command</h3>
+                  <p>In the console, type <code>admin start</code> exactly. Kalam paints each key immediately and checks the command after paint.</p>
+                  <span class="lib-chip kalam">Symlab Kalam</span>
                 </article>
                 <article class="brief-step">
                   <div class="brief-top">
                     <span class="step-no">02</span>
-                    <span class="step-icon" aria-hidden="true">⌁</span>
+                    <span class="step-icon" aria-hidden="true">◉</span>
                   </div>
-                  <h3>Type the message</h3>
-                  <p>Click the box labelled “Type here” and type the target phrase — or press Auto-type phrase to watch Kalam fill it.</p>
-                  <span class="lib-chip kalam">Symlab Kalam</span>
+                  <h3>Speak to calibrate</h3>
+                  <p>Hum or say “aaaah” into your mic — or run the test signal. Hold the level in the green band until calibration fills.</p>
+                  <span class="lib-chip ison">Symlab Ison</span>
                 </article>
                 <article class="brief-step">
                   <div class="brief-top">
                     <span class="step-no">03</span>
                     <span class="step-icon" aria-hidden="true">➤</span>
                   </div>
-                  <h3>Send &amp; beam</h3>
-                  <p>The mission state machine verifies the message, runs the launch, and records the mission result.</p>
+                  <h3>Launch relay</h3>
+                  <p>The guarded state machine launches the uplink, runs the clock, and scores the mission.</p>
                   <span class="lib-chip fsm">Symlab FSM</span>
                 </article>
               </div>
 
               <div class="briefing-foot">
                 <div class="brief-note">
-                  <strong>Operator tip:</strong> <code>flush()</code> settles Kalam before transmission, so the last
-                  keystroke always makes the save.
+                  <strong>Operator tip:</strong> wrong command? The FSM guard refuses it. Fix it and press Enter or click
+                  <b>Run admin command</b>.
                 </div>
                 <button id="start-mission" class="btn primary big" type="button">
-                  Initiate uplink <span aria-hidden="true">→</span>
+                  Begin mission <span aria-hidden="true">→</span>
                 </button>
               </div>
             </div>
@@ -169,20 +169,20 @@
             <div class="phase-panel" id="panel-audio" hidden>
               <div class="panel-head">
                 <div>
-                  <p class="eyebrow">Step 1 of 3 · Symlab Ison</p>
-                  <h2>Lock the carrier</h2>
+                  <p class="eyebrow">Step 2 of 3 · Symlab Ison</p>
+                  <h2>Speak to calibrate</h2>
                   <p class="panel-sub">
-                    Ison streams real 16 kHz PCM16 frames from an AudioWorklet through a Worker. Keep the RMS level in
-                    the green band until the lock meter fills.
+                    The admin console is open. Now calibrate the carrier: Ison streams real 16 kHz PCM16 frames from an
+                    AudioWorklet through a Worker. Keep the RMS level in the green band until the meter fills.
                   </p>
                 </div>
-                <span class="phase-badge accent">Audio capture</span>
+                <span class="phase-badge accent">Audio calibration</span>
               </div>
 
-              <p class="phase-callout">
-                <b>What to do:</b> press <b>Start microphone</b> and hum or say “aaaah” steadily, <em>or</em> press
-                <b>Run test signal</b> if you do not want to use a mic. Move the needle into the green band and hold it
-                there for about 2 seconds.
+              <p class="phase-callout good">
+                <b>Admin command accepted ✓ — now speak to calibrate.</b> Press <b>Start microphone</b> and hum or say
+                “aaaah” steadily, <em>or</em> press <b>Run test signal</b> if you do not want to use a mic. Hold the
+                needle in the green band for about 2 seconds.
               </p>
 
               <div class="audio-grid">
@@ -242,43 +242,43 @@
             <div class="phase-panel" id="panel-compose" hidden>
               <div class="panel-head">
                 <div>
-                  <p class="eyebrow">Step 2 of 3 · Symlab Kalam</p>
-                  <h2>Type the message</h2>
+                  <p class="eyebrow">Step 1 of 3 · Symlab Kalam</p>
+                  <h2>Type the admin command</h2>
                   <p class="panel-sub">
-                    The carrier is locked — now load the message. Type the phrase exactly as shown. Kalam paints each
-                    keystroke synchronously and computes the match in the derived lane after the frame, then
-                    <code>flush()</code> settles the final snapshot before sending.
+                    Start at the relay console. Type the admin command exactly as shown. Kalam paints each keystroke
+                    immediately and checks the command in the derived lane after the frame, then <code>flush()</code>
+                    settles the final snapshot before the FSM verifies it.
                   </p>
                 </div>
-                <span class="phase-badge accent">Paint-first editor</span>
+                <span class="phase-badge accent">Admin console</span>
               </div>
 
-              <p class="phase-callout good">
-                <b>Carrier locked ✓ — type below.</b> Click inside the box labelled <b>“Type here”</b>, or just start
-                typing if it already has the cursor. You can also press <b>Auto-type phrase</b> to watch Kalam fill it
-                for you.
+              <p class="phase-callout">
+                <b>Step 1 — type the admin command below.</b> Click inside the box labelled <b>“Console input”</b>, or
+                just start typing if it already has the cursor. You can also press <b>Auto-type command</b> to watch
+                Kalam fill <code>admin start</code> for you.
               </p>
 
               <div class="compose-grid">
                 <div class="compose-main">
                   <div class="target-card">
-                    <span class="hud-label">1 · Type this exact phrase</span>
+                    <span class="hud-label">1 · Required admin command</span>
                     <p id="target-phrase">—</p>
                     <div class="target-progress" id="target-progress" aria-hidden="true"></div>
                   </div>
                   <div class="editor-shell is-waiting">
                     <div class="editor-label">
-                      <span class="editor-here"><i aria-hidden="true">▸</i> 2 · Type here</span>
-                      <span class="editor-keys">Enter sends · Shift+Enter = new line</span>
+                      <span class="editor-here"><i aria-hidden="true">▸</i> 2 · Console input — type here</span>
+                      <span class="editor-keys">Enter runs command · Shift+Enter = new line</span>
                     </div>
-                    <label class="sr-only" for="uplink-editor">Uplink transmission — type the phrase here</label>
+                    <label class="sr-only" for="uplink-editor">Admin console — type admin start here</label>
                     <textarea
                       id="uplink-editor"
                       rows="4"
                       spellcheck="false"
                       autocomplete="off"
-                      autocapitalize="characters"
-                      placeholder="Click here and type the phrase shown above…"
+                      autocapitalize="none"
+                      placeholder="Click here and type: admin start"
                     ></textarea>
                     <div class="editor-foot">
                       <span id="editor-chars">0 chars</span>
@@ -286,10 +286,10 @@
                     </div>
                   </div>
                   <div class="compose-actions">
-                    <button id="transmit-btn" class="btn primary" type="button">3 · Send transmission ⚡</button>
-                    <button id="autotype-btn" class="btn secondary" type="button">Auto-type phrase</button>
+                    <button id="transmit-btn" class="btn primary" type="button">3 · Run admin command ↵</button>
+                    <button id="autotype-btn" class="btn secondary" type="button">Auto-type command</button>
                   </div>
-                  <p class="compose-hint">Match must read <b>100%</b> — press <b>Enter</b> or click <b>Send transmission</b>. Wrong phrase? The FSM guard refuses it; fix it and resend.</p>
+                  <p class="compose-hint">Match must read <b>100%</b> — press <b>Enter</b> or click <b>Run admin command</b>. Wrong command? The FSM guard refuses it; fix it and run it again.</p>
                   <p class="inline-error" id="compose-error" hidden></p>
                 </div>
 
@@ -338,10 +338,10 @@
               </div>
               <div class="transmit-copy">
                 <p class="eyebrow">Step 3 of 3 · Symlab FSM</p>
-                <h2>Sending the uplink</h2>
+                <h2>Launching the relay</h2>
                 <p class="panel-sub">
-                  The mission machine accepted your message. The relay is spinning up its antenna — hold the line while
-                  the packet crosses the quiet band.
+                  The admin command was accepted and the carrier is calibrated. The mission machine is launching the
+                  uplink — hold the line while the packet crosses the quiet band.
                 </p>
                 <div class="transmit-progress">
                   <div class="bar"><span id="transmit-bar" class="bar-fill"></span></div>
@@ -395,9 +395,9 @@
 
             <ol class="state-rail" id="state-rail">
               <li data-state="Standby"><span class="rail-dot"></span><div><strong>Standby</strong><small>awaiting launch command</small></div></li>
-              <li data-state="Calibrating"><span class="rail-dot"></span><div><strong>Calibrating</strong><small>lock the audio carrier</small></div></li>
-              <li data-state="Composing"><span class="rail-dot"></span><div><strong>Composing</strong><small>type the uplink phrase</small></div></li>
-              <li data-state="Transmitting"><span class="rail-dot"></span><div><strong>Transmitting</strong><small>beam the message home</small></div></li>
+              <li data-state="Console"><span class="rail-dot"></span><div><strong>Console</strong><small>type the admin command</small></div></li>
+              <li data-state="Calibrating"><span class="rail-dot"></span><div><strong>Calibrating</strong><small>speak or test-signal lock</small></div></li>
+              <li data-state="Transmitting"><span class="rail-dot"></span><div><strong>Transmitting</strong><small>FSM launches the relay</small></div></li>
               <li data-state="Complete"><span class="rail-dot"></span><div><strong>Complete</strong><small>final state</small></div></li>
             </ol>
 
@@ -410,7 +410,7 @@
 
             <div class="guard-snippet">
               <span class="hud-label">The guard that decides</span>
-              <code><b>from</b>(composing).<b>on</b>(transmit)<br />&nbsp;&nbsp;.<b>when</b>(messageReady)<br />&nbsp;&nbsp;.<b>to</b>(transmitting)</code>
+              <code><b>from</b>(console).<b>on</b>(runCommand)<br />&nbsp;&nbsp;.<b>when</b>(commandReady)<br />&nbsp;&nbsp;.<b>to</b>(calibrating)</code>
             </div>
 
             <div class="log-head">
@@ -500,31 +500,13 @@
         <div class="engines-grid">
           <article class="engine-card">
             <div class="engine-top">
-              <img src="./assets/ison-logo.png" alt="" width="44" height="44" />
-              <div>
-                <span class="lib-chip ison">01 · Audio</span>
-                <h3>Symlab Ison</h3>
-              </div>
-            </div>
-            <p>Captures a caller-owned track as 16 kHz PCM16 frames and transfers pooled buffers from an AudioWorklet to a Worker.</p>
-            <pre><code>const prepared = prepareCapture({ workerUrl, workletUrl });
-const capture = await prepared.start(track, { onEvent });
-// frame → pcm16ToFloat32(event.pcm, event.samples)</code></pre>
-            <div class="engine-links">
-              <a href="https://fahara02.github.io/symlab-ison/" target="_blank" rel="noreferrer">Open Ison lab ↗</a>
-              <a href="https://github.com/fahara02/symlab-ison" target="_blank" rel="noreferrer">Source ↗</a>
-            </div>
-          </article>
-
-          <article class="engine-card">
-            <div class="engine-top">
               <img src="./assets/kalam-logo.png" alt="" width="44" height="44" />
               <div>
-                <span class="lib-chip kalam">02 · Typing</span>
+                <span class="lib-chip kalam">01 · Admin console</span>
                 <h3>Symlab Kalam</h3>
               </div>
             </div>
-            <p>Keeps keystrokes on the paint path, coalesces derived work after the paint frame, and shares one frozen snapshot per revision.</p>
+            <p>Runs the console command input: keystrokes paint immediately, derived command checks settle after the frame, and flush settles the save.</p>
             <pre><code>const kalam = createKalam(editor, { quietMs: 45, deadlineMs: 130 });
 kalam.subscribe("derived", (snapshot) =&gt; {
   const match = snapshot.memo("match", () =&gt; score(snapshot.json.text));
@@ -538,17 +520,35 @@ const final = kalam.flush(); // save carries the last keystroke</code></pre>
 
           <article class="engine-card">
             <div class="engine-top">
+              <img src="./assets/ison-logo.png" alt="" width="44" height="44" />
+              <div>
+                <span class="lib-chip ison">02 · Calibration audio</span>
+                <h3>Symlab Ison</h3>
+              </div>
+            </div>
+            <p>Powers the speak-to-calibrate step: captures a caller-owned track as 16 kHz PCM16 frames and transfers pooled buffers from an AudioWorklet to a Worker.</p>
+            <pre><code>const prepared = prepareCapture({ workerUrl, workletUrl });
+const capture = await prepared.start(track, { onEvent });
+// frame → pcm16ToFloat32(event.pcm, event.samples)</code></pre>
+            <div class="engine-links">
+              <a href="https://fahara02.github.io/symlab-ison/" target="_blank" rel="noreferrer">Open Ison lab ↗</a>
+              <a href="https://github.com/fahara02/symlab-ison" target="_blank" rel="noreferrer">Source ↗</a>
+            </div>
+          </article>
+
+          <article class="engine-card">
+            <div class="engine-top">
               <img src="./assets/fsm-logo.png" alt="" width="44" height="44" />
               <div>
-                <span class="lib-chip fsm">03 · Mission</span>
+                <span class="lib-chip fsm">03 · Mission launch</span>
                 <h3>Symlab FSM</h3>
               </div>
             </div>
-            <p>Runs the mission as a flat UML state machine with guarded transitions, a one-second tick, typed refusals and final states.</p>
-            <pre><code>from(composing).on(transmit)
-  .when(messageReady)
-  .to(transmitting),
-from(calibrating, composing, transmitting).on(tick)
+            <p>Runs the mission flow as a flat UML state machine: console guard, calibration lock, launch confirmation, clock tick and final score state.</p>
+            <pre><code>from(console).on(runCommand)
+  .when(commandReady)
+  .to(calibrating),
+from(console, calibrating, transmitting).on(tick)
   .do(timeLeft.subtract(1))</code></pre>
             <div class="engine-links">
               <a href="https://fahara02.github.io/symlab-fsm/" target="_blank" rel="noreferrer">Open FSM lab ↗</a>
